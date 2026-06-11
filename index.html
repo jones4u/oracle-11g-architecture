@@ -1051,17 +1051,16 @@
     .flow-tracer-line {
       pointer-events: none;
       fill: none;
-      opacity: .94;
+      opacity: .22;
       stroke: #9efcff;
-      stroke-width: 1.95;
+      stroke-width: 1.1;
       stroke-linecap: round;
       stroke-linejoin: round;
       stroke-dasharray: var(--flow-path-length, 900) var(--flow-path-length, 900);
       stroke-dashoffset: var(--flow-path-length, 900);
       marker-end: none;
-      filter: drop-shadow(0 0 7px rgba(99, 236, 255, .86)) drop-shadow(0 0 12px rgba(255, 90, 122, .42));
+      filter: drop-shadow(0 0 4px rgba(99, 236, 255, .5));
       transition: opacity 160ms ease-out;
-      animation: flowRouteBlink 920ms ease-in-out infinite;
     }
 
     .flow-tracer-line.reverse {
@@ -1072,15 +1071,29 @@
     .flow-stream-line {
       pointer-events: none;
       fill: none;
-      opacity: .88;
+      opacity: .96;
       stroke: #fff27a;
-      stroke-width: .95;
+      stroke-width: 2.35;
       stroke-linecap: round;
       stroke-linejoin: round;
-      stroke-dasharray: 2.2 10.5;
+      stroke-dasharray: .2 10.5;
       stroke-dashoffset: 0;
-      filter: drop-shadow(0 0 5px rgba(255, 242, 122, .72)) drop-shadow(0 0 8px rgba(99, 236, 255, .52));
+      filter: drop-shadow(0 0 6px rgba(255, 242, 122, .9)) drop-shadow(0 0 10px rgba(99, 236, 255, .62));
       animation: flowStreamForward 900ms linear infinite, flowStreamBlink 920ms ease-in-out infinite;
+    }
+
+    .flow-blinker-line {
+      pointer-events: none;
+      fill: none;
+      stroke: #fff7a8;
+      stroke-width: 4.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: .2 13;
+      stroke-dashoffset: 0;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, .95)) drop-shadow(0 0 18px rgba(255, 242, 122, .82)) drop-shadow(0 0 22px rgba(255, 49, 95, .44));
+      opacity: .24;
+      animation: routeBlinkFlash 720ms steps(2, end) infinite, flowStreamForward 900ms linear infinite;
     }
 
     .flow-stream-mask-path {
@@ -1175,6 +1188,7 @@
     body.trainer-paused .dynamic-flow-arrow,
     body.trainer-paused .flow-tracer-line,
     body.trainer-paused .flow-stream-line,
+    body.trainer-paused .flow-blinker-line,
     body.trainer-paused .flow-travel-head,
     body.trainer-paused .flow-destination-blink {
       animation-play-state: paused;
@@ -1214,6 +1228,12 @@
     @keyframes flowStreamBlink {
       0%, 100% { opacity: .48; }
       48% { opacity: 1; }
+    }
+
+    @keyframes routeBlinkFlash {
+      0%, 42% { opacity: .06; }
+      43%, 72% { opacity: 1; }
+      73%, 100% { opacity: .08; }
     }
 
     @keyframes destinationBlink {
@@ -2011,7 +2031,8 @@
 
     body.architecture-light-mode .flow-tracer-line,
     body.architecture-light-mode .dynamic-flow-arrow,
-    body.architecture-light-mode .flow-stream-line {
+    body.architecture-light-mode .flow-stream-line,
+    body.architecture-light-mode .flow-blinker-line {
       stroke: #7ff6ff;
       filter: drop-shadow(0 0 6px rgba(99,236,255,.92)) drop-shadow(0 0 10px rgba(255,209,102,.35));
     }
@@ -4064,6 +4085,26 @@
         stream.setAttribute("mask", `url(#${maskId})`);
         stream.style.setProperty("--flow-stream-delay", `${delay + 120}ms`);
         layer.appendChild(stream);
+
+        const blinker = document.createElementNS(SVG_NS, "path");
+        blinker.setAttribute("class", "flow-blinker-line");
+        blinker.setAttribute("d", pathData);
+        blinker.setAttribute("mask", `url(#${maskId})`);
+        blinker.style.animationDelay = `${Math.max(0, delay + 160)}ms`;
+        const blinkOpacity = document.createElementNS(SVG_NS, "animate");
+        blinkOpacity.setAttribute("attributeName", "opacity");
+        blinkOpacity.setAttribute("values", ".08;1;.08");
+        blinkOpacity.setAttribute("dur", ".72s");
+        blinkOpacity.setAttribute("begin", `${((delay + 160) / 1000).toFixed(2)}s`);
+        blinkOpacity.setAttribute("repeatCount", "indefinite");
+        const blinkWidth = document.createElementNS(SVG_NS, "animate");
+        blinkWidth.setAttribute("attributeName", "stroke-width");
+        blinkWidth.setAttribute("values", "3.2;6.2;3.2");
+        blinkWidth.setAttribute("dur", ".72s");
+        blinkWidth.setAttribute("begin", `${((delay + 160) / 1000).toFixed(2)}s`);
+        blinkWidth.setAttribute("repeatCount", "indefinite");
+        blinker.append(blinkOpacity, blinkWidth);
+        layer.appendChild(blinker);
         primeGrowingPath(maskPath, total, delay);
         return stream;
       }
@@ -4168,6 +4209,7 @@
       }
 
       function renderDestinationBlink(item, layer) {
+        $$(".flow-destination-blink").forEach((node) => node.remove());
         const { targetId } = resolveFlowEndpoints(item);
         const box = componentBox(targetId);
         if (!box) return;
