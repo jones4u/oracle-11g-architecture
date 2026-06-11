@@ -1,2 +1,12 @@
-# oracle-11g-architecture
-Interactive Oracle Database 11g architecture and SQL execution flow trainer for DBA classroom use.
+# Oracle 11g Architecture Trainer
+
+## Category
+Oracle DBA Training / Database Architecture / SQL Execution Flow
+
+## Contents
+- Oracle Instance
+- SGA and PGA
+- Background Processes
+- SQL Execution
+- Commit Flow
+- Backup and Recovery
