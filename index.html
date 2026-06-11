@@ -1053,7 +1053,7 @@
       fill: none;
       opacity: .94;
       stroke: #9efcff;
-      stroke-width: 1.75;
+      stroke-width: 1.95;
       stroke-linecap: round;
       stroke-linejoin: round;
       stroke-dasharray: var(--flow-path-length, 900) var(--flow-path-length, 900);
@@ -1061,11 +1061,36 @@
       marker-end: none;
       filter: drop-shadow(0 0 7px rgba(99, 236, 255, .86)) drop-shadow(0 0 12px rgba(255, 90, 122, .42));
       transition: opacity 160ms ease-out;
+      animation: flowRouteBlink 920ms ease-in-out infinite;
     }
 
     .flow-tracer-line.reverse {
       marker-start: none;
       marker-end: none;
+    }
+
+    .flow-stream-line {
+      pointer-events: none;
+      fill: none;
+      opacity: .88;
+      stroke: #fff27a;
+      stroke-width: .95;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 2.2 10.5;
+      stroke-dashoffset: 0;
+      filter: drop-shadow(0 0 5px rgba(255, 242, 122, .72)) drop-shadow(0 0 8px rgba(99, 236, 255, .52));
+      animation: flowStreamForward 900ms linear infinite, flowStreamBlink 920ms ease-in-out infinite;
+    }
+
+    .flow-stream-mask-path {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: var(--flow-path-length, 900) var(--flow-path-length, 900);
+      stroke-dashoffset: var(--flow-path-length, 900);
     }
 
     body.trainer-paused .flow-arrow.active-arrow {
@@ -1102,15 +1127,25 @@
 
     .flow-travel-head {
       pointer-events: none;
-      filter: drop-shadow(0 0 6px rgba(255, 90, 122, .92)) drop-shadow(0 0 10px rgba(255, 242, 122, .64));
-      opacity: .98;
+      filter: drop-shadow(0 0 7px rgba(255, 242, 122, .95)) drop-shadow(0 0 12px rgba(45, 220, 255, .72));
+      opacity: 1;
     }
 
     .flow-travel-head path {
-      fill: #ff5a7a;
-      stroke: #fff27a;
-      stroke-width: .55;
+      fill: #fff27a;
+      stroke: #ff315f;
+      stroke-width: .72;
       stroke-linejoin: round;
+    }
+
+    .flow-destination-blink {
+      pointer-events: none;
+      fill: rgba(255, 242, 122, .08);
+      stroke: #fff27a;
+      stroke-width: 1.7;
+      stroke-dasharray: 7 5;
+      filter: drop-shadow(0 0 8px rgba(255, 242, 122, .82)) drop-shadow(0 0 14px rgba(99, 236, 255, .46));
+      animation: destinationBlink 920ms ease-in-out infinite;
     }
 
     .step-effect-halo {
@@ -1139,7 +1174,9 @@
     body.trainer-paused .flow-direction-cue,
     body.trainer-paused .dynamic-flow-arrow,
     body.trainer-paused .flow-tracer-line,
-    body.trainer-paused .flow-travel-head {
+    body.trainer-paused .flow-stream-line,
+    body.trainer-paused .flow-travel-head,
+    body.trainer-paused .flow-destination-blink {
       animation-play-state: paused;
     }
 
@@ -1155,6 +1192,39 @@
     @keyframes flowLineDraw {
       from { stroke-dashoffset: var(--flow-path-length, 900); }
       to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes flowStreamForward {
+      to { stroke-dashoffset: -52; }
+    }
+
+    @keyframes flowRouteBlink {
+      0%, 100% {
+        opacity: .62;
+        stroke-width: 1.45;
+        filter: drop-shadow(0 0 5px rgba(99, 236, 255, .66)) drop-shadow(0 0 8px rgba(255, 90, 122, .25));
+      }
+      48% {
+        opacity: 1;
+        stroke-width: 2.3;
+        filter: drop-shadow(0 0 9px rgba(99, 236, 255, .96)) drop-shadow(0 0 15px rgba(255, 242, 122, .56));
+      }
+    }
+
+    @keyframes flowStreamBlink {
+      0%, 100% { opacity: .48; }
+      48% { opacity: 1; }
+    }
+
+    @keyframes destinationBlink {
+      0%, 100% {
+        opacity: .42;
+        stroke-width: 1.2;
+      }
+      50% {
+        opacity: 1;
+        stroke-width: 2.4;
+      }
     }
 
     @keyframes cuePulse {
@@ -1940,7 +2010,8 @@
     }
 
     body.architecture-light-mode .flow-tracer-line,
-    body.architecture-light-mode .dynamic-flow-arrow {
+    body.architecture-light-mode .dynamic-flow-arrow,
+    body.architecture-light-mode .flow-stream-line {
       stroke: #7ff6ff;
       filter: drop-shadow(0 0 6px rgba(99,236,255,.92)) drop-shadow(0 0 10px rgba(255,209,102,.35));
     }
@@ -2130,8 +2201,8 @@
               <marker id="arrowHeadIdle" markerWidth="3.1" markerHeight="2.5" refX="2.7" refY="1.25" orient="auto">
                 <path d="M0,0 L3.1,1.25 L0,2.5 Z" fill="rgba(143,246,255,.38)"></path>
               </marker>
-              <marker id="arrowHeadActive" markerWidth="7.2" markerHeight="5.6" refX="6.35" refY="2.8" orient="auto">
-                <path d="M0,0 L7.2,2.8 L0,5.6 Z" fill="#ff5a7a" stroke="#fff27a" stroke-width=".42"></path>
+              <marker id="arrowHeadActive" markerWidth="8.8" markerHeight="7" refX="7.8" refY="3.5" orient="auto">
+                <path d="M0,0 L8.8,3.5 L0,7 Z" fill="#fff27a" stroke="#ff315f" stroke-width=".7"></path>
               </marker>
               <linearGradient id="instanceGrad" x1="0" x2="1">
                 <stop offset="0" stop-color="#152335"></stop>
@@ -3885,6 +3956,19 @@
         return node.getBBox();
       }
 
+      function resolveFlowEndpoints(item) {
+        const ids = (item.componentIds || []).filter(Boolean);
+        let sourceId = item.source || ids[0];
+        let targetId = item.target || ids[ids.length - 1];
+        if (sourceId === targetId && ids.length > 1) {
+          targetId = ids.find((id) => id !== sourceId) || targetId;
+        }
+        if (item.direction === "backward") {
+          [sourceId, targetId] = [targetId, sourceId];
+        }
+        return { sourceId, targetId };
+      }
+
       function primeGrowingPath(path, total, delay = 0) {
         const length = Math.max(1, Number.isFinite(total) ? total : 1);
         path.style.setProperty("--flow-path-length", length.toFixed(2));
@@ -3936,7 +4020,7 @@
         const head = document.createElementNS(SVG_NS, "g");
         head.setAttribute("class", "flow-travel-head");
         const shape = document.createElementNS(SVG_NS, "path");
-        shape.setAttribute("d", "M -6 -3.7 L 6.2 0 L -6 3.7 C -3.2 1.3 -3.2 -1.3 -6 -3.7 Z");
+        shape.setAttribute("d", "M -8 -5 L 8.8 0 L -8 5 C -4.1 1.7 -4.1 -1.7 -8 -5 Z");
         const motion = document.createElementNS(SVG_NS, "animateMotion");
         motion.setAttribute("dur", `${FLOW_DRAW_MS}ms`);
         motion.setAttribute("begin", `${(delay / 1000).toFixed(2)}s`);
@@ -3953,16 +4037,39 @@
         return head;
       }
 
+      function createFlowStreamLine(pathData, total, layer, delay = 0) {
+        if (!pathData) return null;
+        const defs = document.createElementNS(SVG_NS, "defs");
+        const mask = document.createElementNS(SVG_NS, "mask");
+        const maskId = `flow-stream-mask-${++flowPathSerial}`;
+        mask.id = maskId;
+        mask.setAttribute("maskUnits", "userSpaceOnUse");
+        const viewBox = $("#architectureSvg")?.viewBox?.baseVal;
+        if (viewBox) {
+          mask.setAttribute("x", String(viewBox.x));
+          mask.setAttribute("y", String(viewBox.y));
+          mask.setAttribute("width", String(viewBox.width));
+          mask.setAttribute("height", String(viewBox.height));
+        }
+        const maskPath = document.createElementNS(SVG_NS, "path");
+        maskPath.setAttribute("class", "flow-stream-mask-path");
+        maskPath.setAttribute("d", pathData);
+        mask.appendChild(maskPath);
+        defs.appendChild(mask);
+        layer.appendChild(defs);
+
+        const stream = document.createElementNS(SVG_NS, "path");
+        stream.setAttribute("class", "flow-stream-line");
+        stream.setAttribute("d", pathData);
+        stream.setAttribute("mask", `url(#${maskId})`);
+        stream.style.setProperty("--flow-stream-delay", `${delay + 120}ms`);
+        layer.appendChild(stream);
+        primeGrowingPath(maskPath, total, delay);
+        return stream;
+      }
+
       function createDynamicFlowPath(item, layer = ensureFlowDirectionLayer()) {
-        const ids = (item.componentIds || []).filter(Boolean);
-        let sourceId = item.source || ids[0];
-        let targetId = item.target || ids[ids.length - 1];
-        if (sourceId === targetId && ids.length > 1) {
-          targetId = ids.find((id) => id !== sourceId) || targetId;
-        }
-        if (item.direction === "backward") {
-          [sourceId, targetId] = [targetId, sourceId];
-        }
+        const { sourceId, targetId } = resolveFlowEndpoints(item);
         const source = componentCenter(sourceId);
         const target = componentCenter(targetId);
         if (!source || !target) return null;
@@ -4009,6 +4116,7 @@
             cuePath = tracer;
             cueTotal = tracer.getTotalLength();
             primeGrowingPath(tracer, cueTotal, 40);
+            createFlowStreamLine(tracer.getAttribute("d"), cueTotal, layer, 40);
             createTravelHead(tracer.id, layer, 40);
           }
           const endPoint = cuePath.getPointAtLength(cueTotal);
@@ -4055,7 +4163,23 @@
             layer.appendChild(cue);
           });
         });
+        renderDestinationBlink(item, layer);
         renderStepEffectCue(item, layer);
+      }
+
+      function renderDestinationBlink(item, layer) {
+        const { targetId } = resolveFlowEndpoints(item);
+        const box = componentBox(targetId);
+        if (!box) return;
+        const pad = Math.max(5, Math.min(14, Math.max(box.width, box.height) * 0.12));
+        const targetHalo = document.createElementNS(SVG_NS, "rect");
+        targetHalo.setAttribute("class", "flow-destination-blink");
+        targetHalo.setAttribute("x", (box.x - pad).toFixed(2));
+        targetHalo.setAttribute("y", (box.y - pad).toFixed(2));
+        targetHalo.setAttribute("width", (box.width + pad * 2).toFixed(2));
+        targetHalo.setAttribute("height", (box.height + pad * 2).toFixed(2));
+        targetHalo.setAttribute("rx", Math.min(18, Math.max(7, pad * 1.1)).toFixed(1));
+        layer.appendChild(targetHalo);
       }
 
       function renderStepEffectCue(item, layer) {
